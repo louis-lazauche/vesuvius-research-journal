@@ -2,6 +2,8 @@
 
 A research journal of my work on the [Vesuvius Challenge](https://scrollprize.org) "First Letters" prize: reading carbonized papyrus scrolls from Herculaneum using X-ray CT scans and machine learning. I worked on a laptop with a 4 GB GPU, in November 2026.
 
+📄 **Technical report (5 pages, PDF):** [Controlled negative results in the search for first letters in unread Herculaneum scrolls](report/report.pdf)
+
 ## TL;DR
 
 - **Goal:** the Vesuvius Challenge "First Letters" prize: find at least 10 legible letters in an unread Herculaneum scroll, on a laptop with a 4 GB GPU.
@@ -9,6 +11,19 @@ A research journal of my work on the [Vesuvius Challenge](https://scrollprize.or
 - **Key finding so far:** no letters yet on PHerc. 1545, but this is a *controlled* negative. The same pipeline recovers known Greek letters on PHerc. 0139, and returns noise when the depth order is reversed (figure below).
 - **Principle:** model outputs are hypotheses. Strong agreement between ink models (r = 0.6–0.85) traced back to shared structural artefacts (cracks, seams), not ink.
 - **Second scroll:** PHerc. 0846A (top 3 of two DINO variants). Two bands at 9 µm, 3,150 pieces (~1,200 cm²), screened by an automatic triage: scrambled-texture control, then a depth-reversal test with a second architecture. 81 candidates → 1 survivor, which shows blobs, not text. No letters.
+
+## Results on one page
+
+| Scroll | Why this scroll | Surface examined | Result |
+|---|---|---|---|
+| PHerc. 0800 | Same scan session as two scrolls already read | 9.2 cm² (6 public segments) | No letters; model responses follow a crack, a seam and segment edges |
+| PHerc. 1545 | Top 2 in all four DINO similarity variants | 471 cm² (761 pieces, one HerculeX band) | No letters; diffuse blobs, no rows |
+| PHerc. 0846A | Top 3 in two DINO variants | ~1,200 cm² (3,150 pieces, two bands) | No letters; 81 candidates → 1 after triage, blobs only |
+
+<p align="center">
+  <img src="figures/summary_results.png" width="100%"><br>
+  <em>(a) Surface examined per scroll. (b) Automatic triage on PHerc. 0846A. (c) Depth-reversal test: most candidates respond as strongly when the sheet is read backwards, which points to CT structure rather than ink. Only numbers are shown for eligible scrolls, not ink images.</em>
+</p>
 
 <p align="center">
   <img src="figures/control_w035_reader_v3.png" width="90%"><br>
@@ -58,6 +73,9 @@ figures/         controls, DINO similarity matrices, flattened surfaces (CT only
 scripts/dino/    sample CT cubes over HTTPS, embed them with DINO, rank scrolls with bootstrap
 scripts/readers/ fp32 wrappers for ink models, the HerculeX-format control, figure panels
 scripts/herculex/ band run settings for a 4 GB GPU, crop export from the HerculeX tile store
+scripts/triage/  automatic triage: scrambled control, Argus depth-reversal test, band offset wrapper
+scripts/figures/ summary figure (numbers only)
+report/          technical report (PDF and its HTML source)
 ```
 
 The scripts are research code. They expect the [villa](https://github.com/ScrollPrize/villa) environment, a local [HerculeX](https://github.com/adambetka2/HerculeX) install and the model checkpoints listed in each docs page. The data is the public Vesuvius Challenge open data.

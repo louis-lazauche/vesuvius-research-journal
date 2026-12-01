@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Controlled negative results in the search for first letters in unread Herculaneum scrolls</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+  body { font-family: "Cambria", "Georgia", serif; font-size: 10.5pt; line-height: 1.42; color: #111; max-width: 178mm; margin: 0 auto; }
+  h1 { font-size: 16.5pt; line-height: 1.25; margin: 0 0 6pt; text-align: center; }
+  .author { text-align: center; margin: 0 0 2pt; }
+  .meta { text-align: center; color: #555; font-size: 9.5pt; margin: 0 0 12pt; }
+  .abstract { border-top: 1px solid #999; border-bottom: 1px solid #999; padding: 7pt 0; margin-bottom: 10pt; font-size: 10pt; }
+  .abstract b:first-child { font-variant: small-caps; }
+  h2 { font-size: 12pt; margin: 14pt 0 4pt; break-after: avoid; page-break-after: avoid; }
+  h3 { font-size: 10.5pt; margin: 9pt 0 3pt; font-style: italic; }
+  p { margin: 0 0 6pt; text-align: justify; }
+  ul, ol { margin: 0 0 6pt 16pt; padding: 0; }
+  li { margin-bottom: 2pt; }
+  figure { margin: 8pt 0 10pt; page-break-inside: avoid; break-inside: avoid; }
+  figure img { width: 100%; display: block; margin: 0 auto; }
+  figcaption { font-size: 9pt; color: #222; margin-top: 4pt; text-align: justify; }
+  table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 4pt 0 8pt; page-break-inside: avoid; }
+  th, td { border-top: 1px solid #bbb; border-bottom: 1px solid #bbb; padding: 3pt 5pt; text-align: left; vertical-align: top; }
+  th { background: #f1f1ef; }
+  td.n, th.n { text-align: right; }
+  .caption { font-size: 9pt; margin-bottom: 2pt; }
+  code { font-family: Consolas, monospace; font-size: 9pt; }
+  .refs { font-size: 9pt; }
+  .refs li { margin-bottom: 3pt; word-break: break-word; }
+  a { color: #1a4f9c; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<h1>Controlled negative results in the search for first letters<br>in unread Herculaneum scrolls, on a 4&nbsp;GB laptop GPU</h1>
+<p class="author">Louis Lazauche</p>
+<p class="meta">Technical report &middot; December 2026 &middot; Code and journal: <a href="https://github.com/louis-lazauche/vesuvius-research-journal">github.com/louis-lazauche/vesuvius-research-journal</a></p>
+
+<div class="abstract">
+<b>Abstract.</b> The Vesuvius Challenge &ldquo;First Letters&rdquo; prize asks for ten legible letters in a scroll where nothing has been read yet. Carbon ink is almost invisible in X-ray CT, so every reading relies on machine-learning ink detectors whose outputs are easy to over-interpret. I searched three eligible scrolls on a laptop with a 4&nbsp;GB GPU: PHerc.&nbsp;0800 (9.2&nbsp;cm&sup2;), PHerc.&nbsp;1545 (471&nbsp;cm&sup2;) and PHerc.&nbsp;0846A (about 1,200&nbsp;cm&sup2;). Targets were chosen with a self-supervised 3D model (DINO) and bootstrap confidence intervals. Large surfaces were obtained with an open-source whole-scroll unwrapping pipeline (HerculeX). No letters were found. The contribution is in how this negative is established. (i) Every pipeline change is checked against a positive control, a scroll whose letters are known. (ii) Two numerical tests are applied to each candidate before any visual inspection: a phase-scrambled texture control, and a depth-reversal test with a second model architecture. On PHerc.&nbsp;0846A these tests reduce 81 high-scoring pieces to one, and that one shows no text. A recurring finding is that strong agreement between ink models (r&nbsp;=&nbsp;0.6&ndash;0.85) traced back to shared physical structures (cracks, seams), not to ink.
+</div>
+
+<h2>1. Problem</h2>
+<p>The eruption of Vesuvius in 79&nbsp;AD carbonized the papyrus library of a villa at Herculaneum. The scrolls cannot be unrolled without destroying them, but synchrotron CT gives 3D volumes at a few micrometres per voxel. Reading a scroll takes three steps: find the rolled sheet inside the volume (segmentation), flatten it (virtual unwrapping), and detect the carbon ink, whose density is close to that of carbonized papyrus. Since 2023, ink detectors trained on scrolls with visible letters have made several scrolls legible [1,2]. The First Letters prize pays for at least ten legible letters within a 4&nbsp;cm&sup2; area of a scroll that is still unread [3].</p>
+<p>The weak point is the last step. An ink detector applied to a new scroll always returns a map, and some of that map always looks like something. The question this report addresses is therefore methodological: <b>how do you decide, cheaply and reproducibly, that a model response is not ink?</b></p>
+
+<h2>2. Setup and data</h2>
+<ul>
+  <li><b>Hardware:</b> Windows&nbsp;11 + WSL2 Ubuntu, NVIDIA GTX&nbsp;1650 (4&nbsp;GB VRAM), about 10&nbsp;GB RAM. Half precision returned NaNs on this GPU, so every model was run in fp32 through a small wrapper.</li>
+  <li><b>Data:</b> public Vesuvius Challenge CT volumes [3]. These were the 8.64&ndash;9.36&nbsp;&micro;m scans at 113&ndash;116&nbsp;keV, streamed over HTTPS without full download.</li>
+  <li><b>Ink models:</b>
+    <ul>
+      <li>the official <code>ink_9um</code> ensemble [3];</li>
+      <li>Reader&nbsp;v3 and Argus&nbsp;v3, two community models trained on PHerc.&nbsp;0009B;</li>
+      <li>Studio, the PHerc.&nbsp;211 winning model, trained from scratch on PHerc.&nbsp;0009B, 0814 and 0841 (weights CC&nbsp;BY-NC&nbsp;4.0) [4].</li>
+    </ul>
+  </li>
+  <li><b>Unwrapping:</b> HerculeX [5]. It detects sheet points with structure tensors, assigns winding numbers with a min-cost-flow solve, flattens each piece isometrically, and reads the ink with Reader&nbsp;v3.</li>
+  <li><b>Control scroll:</b> PHerc.&nbsp;0139, segment w035. It is already read and not eligible, so its ink maps can be shown.</li>
+</ul>
+
+<h2>3. Methods</h2>
+
+<h3>3.1 Baselines on the published surface</h3>
+<p>The first target, PHerc.&nbsp;0800, was chosen because its scan comes from the same ESRF session as two scrolls already read. I ran four model families on its six public segments (9.2&nbsp;cm&sup2;), with several depth windows and in both depth orders. The depth order matters because tools differ in their convention, and a wrong order silently gives noise.</p>
+
+<h3>3.2 Choosing the target with a self-supervised 3D model</h3>
+<p>I sampled 24 random 128&sup3; cubes from each of 26 scrolls: the 19 eligible ones and 7 with known ink. I embedded them with <code>dinovol</code>, a 216M-parameter 3D ViT [3], in two variants: a native 9.36&nbsp;&micro;m grid, and a &times;4 upsampled sub-cube (&ldquo;s4&rdquo;) closer to the 2.4&nbsp;&micro;m scale the model was trained on. Each scroll was scored by cosine similarity to Studio's training scrolls. Centring was either global or per scan session. Uncertainty comes from 200 bootstrap resamples of the cubes. As a sanity check, leave-one-out cube&rarr;scroll assignment reached 32&nbsp;% (native) and 23&nbsp;% (s4) accuracy, against 4&nbsp;% chance. That is a real but modest signal.</p>
+
+<h3>3.3 Whole-band unwrapping</h3>
+<p>To get more than the published surface, HerculeX was run band by band (six brick rows of the scroll per band), overnight on the laptop. This needed three adaptations to 4&nbsp;GB: an fp32 reader, smaller work units, and fetching only the CT bricks actually needed. I also pinned the scan explicitly. Left to itself, the pipeline picked a 2.4&nbsp;&micro;m volume for PHerc.&nbsp;0846A and filled the disk.</p>
+
+<h3>3.4 Positive controls</h3>
+<p>Each new data path was checked on the control scroll before its negative result was accepted.</p>
+<ol>
+  <li><b>Depth order.</b> Real ink belongs to one face of the sheet. With the depth order reversed, the letters must disappear, while cracks and density artefacts survive (Fig.&nbsp;1).</li>
+  <li><b>Input format.</b> HerculeX keeps 17 layers around the sheet face, while Studio was trained on a 16-plane window of a 31-layer render. I applied HerculeX's own window-selection code to the control volume. On that input, Studio reproduces the reference letter rows almost pixel for pixel. The negatives on HerculeX surfaces are therefore not a format bug.</li>
+</ol>
+<p>One caveat applies: PHerc.&nbsp;0139 is in the training data of some of these models. The control therefore validates the plumbing (orientation, format, precision), not the sensitivity on an unseen scroll.</p>
+
+<figure>
+  <img src="../figures/control_w035_reader_v3.png" alt="Positive control on PHerc. 0139">
+  <figcaption><b>Figure 1.</b> Positive control on PHerc.&nbsp;0139 (segment w035, already read). Left: CT surface. Centre: Reader&nbsp;v3 with the correct depth order, where rows of Greek letters appear. Right: the same model with the depth order reversed, which gives noise. The same reversal is the second triage test of &sect;3.5.</figcaption>
+</figure>
+
+<h3>3.5 Automatic triage of candidate pieces</h3>
+<p>On PHerc.&nbsp;0846A, Reader scores were higher than on the earlier targets, so a score threshold alone was not usable. I wrote the lessons of the earlier steps as two tests that run before anyone looks at an image.</p>
+<ol>
+  <li><b>Scrambled-texture control.</b> Each piece is also scored on a phase-randomised copy of its CT stack, which has the same texture spectrum and no spatial structure. A piece is kept only if <i>max(score)&nbsp;&gt;&nbsp;0.05</i> and its score is at least three times the scrambled score. This removes responses that any papyrus-like texture would trigger.</li>
+  <li><b>Depth reversal with a second architecture.</b> The best eight survivors per band are re-read with Argus&nbsp;v3, in both depth orders, on a 17-layer window. A piece is kept only if all three hold:
+    <ul>
+      <li>the share of pixels above 0.5 in the correct order is at least twice that in the reversed order;</li>
+      <li>that share is at least 0.01;</li>
+      <li>the two maps, blurred (&sigma;&nbsp;=&nbsp;12&nbsp;px), correlate with r&nbsp;&lt;&nbsp;0.3.</li>
+    </ul>
+  </li>
+  <li><b>Visual check</b> of the survivors, against the criterion learned on the control. At 9&nbsp;&micro;m, real text appears as blobs aligned in rows, with regular dark interline gaps, covering roughly 9&nbsp;% of the area.</li>
+</ol>
+<p>Each Argus run takes 35&ndash;50&nbsp;s per piece on the GTX&nbsp;1650, so triaging one band costs about 15 minutes.</p>
+
+<h2>4. Results</h2>
+
+<p class="caption"><b>Table 1.</b> Summary of the three targets.</p>
+<table>
+  <tr><th>Scroll</th><th>DINO rank (4 variants)</th><th class="n">Surface</th><th>Models</th><th>Result</th></tr>
+  <tr><td>PHerc.&nbsp;0800</td><td>6th&ndash;15th of 19</td><td class="n">9.2&nbsp;cm&sup2;</td><td>ink_9um, Reader&nbsp;v3, Argus&nbsp;v3, Studio</td><td>No letters; strongest responses follow a crack, a seam and segment edges</td></tr>
+  <tr><td>PHerc.&nbsp;1545</td><td>top 2 in all four</td><td class="n">471&nbsp;cm&sup2; (761 pieces)</td><td>Reader&nbsp;v3 (all), Studio (2 pieces)</td><td>No letters; top pieces show diffuse 1&ndash;3&nbsp;mm blobs, no rows</td></tr>
+  <tr><td>PHerc.&nbsp;0846A</td><td>top 3 in two</td><td class="n">&asymp;1,200&nbsp;cm&sup2; (3,150 pieces)</td><td>Reader&nbsp;v3 (all), Argus&nbsp;v3 (16), Studio (3)</td><td>No letters; 1 of 81 candidates passes triage, shows blobs only</td></tr>
+</table>
+
+<p><b>Target choice.</b> PHerc.&nbsp;1545 was the only eligible scroll in the top two of all four DINO variants. It clustered with PHerc.&nbsp;0814 and 0306B, two scrolls already read. PHerc.&nbsp;0800, the first intuitive choice, ranked in the bottom half in three variants out of four (6th to 15th of 19), so I switched targets. PHerc.&nbsp;0846A and 0125 were the next candidates.</p>
+
+<p><b>Model agreement is not evidence.</b> On PHerc.&nbsp;0800, Argus and Studio maps correlated at r&nbsp;=&nbsp;0.60&ndash;0.85, but the shared high-response regions were a horizontal crack, a seam between surface patches, a damaged zone and the segment borders. Models trained on similar data share the same structural false positives.</p>
+
+<p><b>Unwrapping scale.</b> One HerculeX band of PHerc.&nbsp;1545 gave 761 flattened pieces and 471&nbsp;cm&sup2; in about 1&nbsp;h&nbsp;10&nbsp;min on the laptop, about 50 times the published surface of the first target. The fibre cross-hatching is visible on the flattened CT, so the surfaces follow the sheet. The pieces are small, though: the largest is 2.1&nbsp;cm&sup2; on PHerc.&nbsp;1545 and 2.4&nbsp;cm&sup2; on PHerc.&nbsp;0846A, and none reaches the 4&nbsp;cm&sup2; the prize requires.</p>
+
+<figure>
+  <img src="../figures/summary_results.png" alt="Summary of results">
+  <figcaption><b>Figure 2.</b> (a) Surface examined per scroll. (b) Automatic triage on two bands of PHerc.&nbsp;0846A, from 3,150 read pieces to zero pieces with rows or letters. (c) Depth-reversal test on the 16 pieces sent to Argus&nbsp;v3. Most points lie near or above the diagonal: the response is as strong with the sheet read backwards, so it comes from CT structure, not from ink on one face. Three pieces pass the ratio, but two of them have forward and reversed maps that look alike (r&nbsp;&ge;&nbsp;0.3). Only piece 138 passes both, and by eye it shows large blobs with no rows, partly on the piece edge. No ink maps of eligible scrolls are shown, following the prize rules.</figcaption>
+</figure>
+
+<p><b>Triage on PHerc.&nbsp;0846A.</b> Of 3,150 pieces, 81 scored above 0.05.</p>
+<ul>
+  <li><b>Scrambled control:</b> it removed 11, including the piece that looked most convincing by eye (score ratio 1.9 over its scrambled copy). On that piece, Reader, Argus and Studio maps were also coherent in the reversed order (r&nbsp;=&nbsp;0.65&ndash;0.94), and the main blob sat on a bright mineral grain.</li>
+  <li><b>Depth-reversal test:</b> of the 16 pieces tested with Argus, the most common failure was a reversed signal as strong as or stronger than the forward one. One piece passed, with no text structure.</li>
+</ul>
+<p>In total, the triage took about 30 minutes of GPU time, against a night of manual inspection for the PHerc.&nbsp;1545 band.</p>
+
+<h2>5. Discussion and limitations</h2>
+<ul>
+  <li><b>What the negative means.</b> It covers the ink-model families tested, at 9&nbsp;&micro;m, on the sheet face HerculeX selects, in the bands unwrapped. It does not mean these scrolls are blank. Large parts of any scroll are margins or blank columns, and only a fraction of each scroll was unwrapped: a third band of PHerc.&nbsp;0846A (986&nbsp;cm&sup2;) was flattened but not read before the deadline.</li>
+  <li><b>Sensitivity is not measured.</b> The control scroll is in the training data of some models. A cleaner test would plant known ink, or hold out a read scroll from training, to estimate the detection rate on unseen material.</li>
+  <li><b>Off-scale features.</b> DINO was trained at 2.4&nbsp;&micro;m and applied at 9&nbsp;&micro;m. Its ranking measures texture similarity, not ink, and is used only as a prior.</li>
+  <li><b>Thresholds.</b> The triage thresholds (&times;3, &times;2, r&nbsp;&lt;&nbsp;0.3) were set by hand from one control and a few candidates. With more positives they should be calibrated, for example as a receiver-operating curve on held-out known text.</li>
+  <li><b>Resolution.</b> Higher-resolution scans (2.4&nbsp;&micro;m) exist for PHerc.&nbsp;0846A. They may help, but at about 66&nbsp;GB per band they are out of reach of a laptop.</li>
+</ul>
+<p>The general lesson goes beyond papyrology. When a detector is applied out of distribution, its confident outputs and the agreement between detectors are dominated by shared artefacts. Cheap, physically motivated null tests separate the two better than a score threshold. A null test means a version of the input where the signal of interest cannot exist but the artefacts remain: scrambled texture, reversed depth. This distinction between weak real signal and structured artefact is the question I would like to pursue in graduate research.</p>
+
+<h2>6. Conclusion and next steps</h2>
+<p>Across about 1,680&nbsp;cm&sup2; of three eligible scrolls, no legible letters were found with current public ink models on a 4&nbsp;GB GPU. Each negative is backed by a positive control. The automatic triage reduces the visual workload by two orders of magnitude. The next steps, in order of expected value, are:</p>
+<ol>
+  <li>run the same triage on more bands, and on PHerc.&nbsp;0125, the next DINO candidate;</li>
+  <li>add a held-out sensitivity test;</li>
+  <li>if a credible seed appears, build a clean &ge;&nbsp;4&nbsp;cm&sup2; surface around it and start iterative pseudo-labelling with leave-one-zone-out validation, as the winning teams did [1,4].</li>
+</ol>
+
+<h2>Acknowledgements</h2>
+<p>Data: Vesuvius Challenge, EduceLab, ESRF. Models: ink_9um and dinovol (Vesuvius Challenge), Reader&nbsp;v3 (domenicor046), Argus&nbsp;v3 (ruiconte), Studio (Priyank Aranke). Unwrapping: HerculeX (adambetka2 and contributors). I used an AI coding assistant for scripting and debugging. The research questions, target choices and interpretation of results are my own.</p>
+
+<h2>References</h2>
+<ol class="refs">
+  <li>Vesuvius Challenge, &ldquo;2023 Grand Prize awarded&rdquo; and progress-prize write-ups. <a href="https://scrollprize.org">https://scrollprize.org</a></li>
+  <li>Parker, C.&nbsp;S., Parsons, S., Bandy, J., Chapman, C., Coppens, F., Seales, W.&nbsp;B. (2019). From invisibility to readability: Recovering the ink of Herculaneum. <i>PLoS ONE</i> 14(5): e0215775.</li>
+  <li>Vesuvius Challenge open data, prize rules and the <code>villa</code> code base. <a href="https://scrollprize.org/data">https://scrollprize.org/data</a>, <a href="https://github.com/ScrollPrize/villa">https://github.com/ScrollPrize/villa</a></li>
+  <li>Aranke, P. Studio: PHerc.&nbsp;211 First Letters submission. Vesuvius Challenge, 2026.</li>
+  <li>HerculeX: whole-scroll unwrapping pipeline. <a href="https://github.com/adambetka2/HerculeX">https://github.com/adambetka2/HerculeX</a></li>
+</ol>
+
+</body>
+</html>
