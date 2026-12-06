@@ -10,7 +10,7 @@ A research journal of my work on the [Vesuvius Challenge](https://scrollprize.or
 - **Approach:** literature review → ink-model baselines → self-supervised scroll ranking (DINO 3D ViT, bootstrap CIs) → whole-band virtual unwrapping (761 pieces, 471 cm²) → positive controls at every step.
 - **Key finding so far:** no letters yet on PHerc. 1545, but this is a *controlled* negative. The same pipeline recovers known Greek letters on PHerc. 0139, and returns noise when the depth order is reversed (figure below).
 - **Principle:** model outputs are hypotheses. Strong agreement between ink models (r = 0.6–0.85) traced back to shared structural artefacts (cracks, seams), not ink.
-- **Second scroll:** PHerc. 0846A (top 3 of two DINO variants). Two bands at 9 µm, 3,150 pieces (~1,200 cm²), screened by an automatic triage: scrambled-texture control, then a depth-reversal test with a second architecture. 81 candidates → 1 survivor, which shows blobs, not text. No letters.
+- **Second scroll:** PHerc. 0846A (top 3 of two DINO variants). Three bands at 9 µm, 5,281 pieces (~2,190 cm²), screened by an automatic triage: scrambled-texture control, then a depth-reversal test with a second architecture. 215 candidates → 5 survivors, which show blobs, not text. No letters.
 
 ## Results on one page
 
@@ -18,7 +18,7 @@ A research journal of my work on the [Vesuvius Challenge](https://scrollprize.or
 |---|---|---|---|
 | PHerc. 0800 | Same scan session as two scrolls already read | 9.2 cm² (6 public segments) | No letters; model responses follow a crack, a seam and segment edges |
 | PHerc. 1545 | Top 2 in all four DINO similarity variants | 471 cm² (761 pieces, one HerculeX band) | No letters; diffuse blobs, no rows |
-| PHerc. 0846A | Top 3 in two DINO variants | ~1,200 cm² (3,150 pieces, two bands) | No letters; 81 candidates → 1 after triage, blobs only |
+| PHerc. 0846A | Top 3 in two DINO variants | ~2,190 cm² (5,281 pieces, three bands) | No letters; 215 candidates → 5 after triage, blobs only |
 
 <p align="center">
   <img src="figures/summary_results.png" width="100%"><br>
@@ -50,7 +50,7 @@ A research journal of my work on the [Vesuvius Challenge](https://scrollprize.or
 | 3. [Choosing a scroll](docs/03-choosing-a-scroll-with-dino.md) | Which of the 19 eligible scrolls looks most like the scrolls the best ink model was trained on? | Embedded 24 random CT cubes from each of 26 scrolls with a self-supervised 3D ViT (DINO), then scored similarity with bootstrap confidence intervals | PHerc. 1545 came in the top two in all 4 variants, while PHerc. 0800 sat in the bottom half. I switched targets |
 | 4. [Whole-scroll unwrapping](docs/04-whole-scroll-unwrapping.md) | Can I get much more surface than the 9 cm² published? | Ran HerculeX, an open-source unwrapping pipeline, on a band of PHerc. 1545 overnight on the laptop GPU | 761 flattened pieces, 471 cm², with papyrus fibres clearly visible. Two ink models saw no text |
 | 5. [Controls](docs/05-controls.md) | Is "no text" a real result, or a bug in how I fed the data to the model? | Rebuilt HerculeX's exact input format on the control scroll and re-ran the model | The control letters reappear unchanged. The negative result is real |
-| 6. [Lessons and next steps](docs/06-lessons-and-next-steps.md) | What next? | Moved to PHerc. 0846A, in the top 3 of two DINO variants, where another participant has reported a cluster of letters (not yet verified) | Two bands at 9 µm (~1,200 cm²) screened by automatic triage: 81 candidates → 1 survivor, no letters |
+| 6. [Lessons and next steps](docs/06-lessons-and-next-steps.md) | What next? | Moved to PHerc. 0846A, in the top 3 of two DINO variants, where another participant has reported a cluster of letters (not yet verified) | Three bands at 9 µm (~2,190 cm²) screened by automatic triage: 215 candidates → 5 survivors, no letters |
 
 <p align="center">
   <img src="figures/herculex_surface_fibres_zoom.png" width="60%"><br>
