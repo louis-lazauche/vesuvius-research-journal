@@ -1,9 +1,10 @@
 """Results summary figure (numbers only, no ink images of eligible scrolls).
 
-Values are copied from the run logs described in docs/02, docs/04 and docs/06.
+Values are copied from the run logs described in docs/02, docs/04 and docs/06;
+the extended triage (160 more pieces) is read from argus_reversal_extended.csv.
 Usage: python summary_figure.py figures/summary_results.png
 """
-import sys
+import csv, os, sys
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
@@ -18,7 +19,7 @@ surface = [("PHerc. 0800\n6 public segments", 9.2), ("PHerc. 1545\n1 HerculeX ba
 
 # (b) PHerc. 0846A triage funnel (three bands)
 funnel = [("Pieces read (Reader v3)", 5281), ("Score > 0.05", 215), ("Scrambled control (×3)", 184),
-          ("Argus v3, both depth orders", 24), ("Pass depth-reversal test", 5),
+          ("Argus v3, both depth orders", 184), ("Pass depth-reversal test", 47),
           ("Rows / letters by eye", 0)]
 
 # (c) Argus v3 share of pixels > 0.5, correct vs reversed depth order:
@@ -30,6 +31,13 @@ pieces = [(102, .593, .080, .40), (253, .085, .584, .22), (178, .441, .094, .44)
           # band 3 (band-0018-0024)
           (2000026, .622, .167, .15), (188, .421, .321, .19), (5, .081, .195, -.15), (130, .401, .043, .29),
           (1000075, .264, .116, .15), (1000083, .307, .037, .01), (235, .250, .360, -.09), (67, .441, .245, .33)]
+# extended triage: all remaining pieces that pass the scrambled control
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "argus_reversal_extended.csv")) as fh:
+    ext = list(csv.DictReader(fh))
+keep = lambda f, r, c: f >= 2 * r and c < 0.3 and f >= 0.01   # rule of triage_eval.py
+pieces = [(p, f, r, c, keep(f, r, c)) for p, f, r, c in pieces]
+# extended pieces: use the verdict computed on unrounded values (one piece sits at ratio 2.0)
+pieces += [(int(r["piece"]), float(r["argus_fwd_frac"]), float(r["argus_rev_frac"]), float(r["r_fwd_rev"]), r["verdict"] == "KEEP") for r in ext]
 
 fig, axes = plt.subplots(1, 3, figsize=(15, 5.2), layout="constrained", gridspec_kw={"width_ratios": [1, 1.25, 1.05]})
 fig.patch.set_facecolor("white")
@@ -56,23 +64,21 @@ ax.set_title("b  PHerc. 0846A: automatic triage", loc="left", color=INK, fontwei
 ax = axes[2]
 ax.plot([0, .7], [0, .7], color=GREY, lw=1, ls="--")
 ax.fill_between([0, .7], [0, 0], [0, .35], color=BLUE, alpha=.08, lw=0)
-ax.text(.69, .25, "keep zone:\nforward ≥ 2 × reversed\nand maps unlike (r < 0.3)", ha="right", va="bottom",
-        color=INK2, fontsize=8)
-ax.text(.17, .68, "signal survives reversal\n→ CT structure, not ink", ha="left", va="top", color=INK2, fontsize=8)
-for pid, f, r, c in pieces:
-    if f >= 2 * r and c < 0.3 and f >= 0.01:
-        ax.scatter(f, r, s=90, marker="*", color=ORANGE, edgecolor="white", lw=.8, zorder=3)
+ax.text(.69, .36, "shaded: forward ≥ 2 × reversed", ha="right", va="bottom", color=INK2, fontsize=8)
+ax.text(.02, .68, "signal survives reversal\n→ CT structure, not ink", ha="left", va="top", color=INK2, fontsize=8)
+for pid, f, r, c, k in pieces:
+    if k:
+        ax.scatter(f, r, s=60, marker="*", color=ORANGE, edgecolor="white", lw=.8, zorder=3)
     elif f >= 2 * r:
-        ax.scatter(f, r, s=36, marker="^", color=BLUE, edgecolor="white", lw=.8, zorder=3)
+        ax.scatter(f, r, s=22, marker="^", color=BLUE, edgecolor="white", lw=.8, zorder=3)
     else:
-        ax.scatter(f, r, s=36, marker="o", color=GREY, edgecolor="white", lw=.8, zorder=3)
-ax.text(.69, .015, "5 pass both: blobs, no rows", ha="right", va="bottom", color=ORANGE, fontsize=8)
+        ax.scatter(f, r, s=22, marker="o", color=GREY, edgecolor="white", lw=.8, zorder=3)
 ax.set_xlim(0, .7); ax.set_ylim(0, .7)
 ax.set_xlabel("Share of 'ink' pixels, correct depth order"); ax.set_ylabel("… reversed depth order")
-ax.set_title("c  Depth-reversal test (24 pieces)", loc="left", color=INK, fontweight="bold")
-ax.legend(handles=[Line2D([], [], marker="o", ls="", color=GREY, label="reversed ≥ half of forward"),
-                   Line2D([], [], marker="^", ls="", color=BLUE, label="ratio ok, maps alike (r ≥ 0.3)"),
-                   Line2D([], [], marker="*", ls="", color=ORANGE, ms=11, label="passes both")],
+ax.set_title(f"c  Depth-reversal test ({len(pieces)} pieces)", loc="left", color=INK, fontweight="bold")
+ax.legend(handles=[Line2D([], [], marker="o", ls="", color=GREY, label="fails: reversed ≥ half of forward"),
+                   Line2D([], [], marker="^", ls="", color=BLUE, label="fails: forward ≥ 2× reversed, but maps alike (r ≥ 0.3)"),
+                   Line2D([], [], marker="*", ls="", color=ORANGE, ms=11, label=f"passes both ({sum(p[4] for p in pieces)}): blobs, no rows by eye")],
           loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=1, fontsize=8, frameon=False)
 
 fig.savefig(sys.argv[1], dpi=170, facecolor="white")

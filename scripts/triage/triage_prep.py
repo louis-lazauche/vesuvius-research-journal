@@ -1,9 +1,10 @@
 """Step 1-2 of triage: pick pieces (score > MIN and >= RATIO x scrambled), export their stacks, pad 2 layers, write OME-zarr.
-usage: triage_prep.py SCROLL SCAN UNIT OUTDIR K"""
+usage: triage_prep.py SCROLL SCAN UNIT OUTDIR K [OFFSET]  (pieces keep[OFFSET:OFFSET+K])"""
 import json, struct, sys
 from pathlib import Path
 import numpy as np, zstandard
 SCROLL, SCAN, UNIT, OUT, K = sys.argv[1], sys.argv[2], sys.argv[3], Path(sys.argv[4]), int(sys.argv[5])
+OFF = int(sys.argv[6]) if len(sys.argv) > 6 else 0
 MIN, RATIO = 0.05, 3.0
 HX = Path.home() / "vesuvius-project/external/HerculeX/data/outputs"
 F = HX / f"unwrapping/level/{SCROLL}/{SCAN}/faces/level-0/{UNIT}"
@@ -19,7 +20,7 @@ keep = [r for r in rows if r[0] > MIN and (r[1] is None or r[0] >= RATIO * r[1])
 print(f"{UNIT}: {len(rows)} pieces, {sum(r[0] > MIN for r in rows)} above {MIN}, {len(keep)} pass scrambled x{RATIO}")
 print("dropped by scrambled control:", [(r[2], round(r[0], 3), round(r[1], 3)) for r in rows if r[0] > MIN and r not in keep][:15])
 sel = []
-for best, scr, pid, written, bestface in keep[:K]:
+for best, scr, pid, written, bestface in keep[OFF:OFF + K]:
     raw = (ST / f"piece-{pid:04d}.zst").read_bytes(); shape = struct.unpack_from("III", raw)
     a = np.frombuffer(zstandard.ZstdDecompressor().decompress(memoryview(raw)[12:], max_output_size=int(np.prod(shape))), np.uint8).reshape(shape)
     np.save(OUT / f"piece-{pid:04d}.npy", a)

@@ -37,7 +37,7 @@
 <p class="meta">Technical report &middot; December 2026 &middot; Code and journal: <a href="https://github.com/louis-lazauche/vesuvius-research-journal">github.com/louis-lazauche/vesuvius-research-journal</a></p>
 
 <div class="abstract">
-<b>Abstract.</b> The Vesuvius Challenge &ldquo;First Letters&rdquo; prize asks for ten legible letters in a scroll where nothing has been read yet. Carbon ink is almost invisible in X-ray CT, so every reading relies on machine-learning ink detectors whose outputs are easy to over-interpret. I searched three eligible scrolls on a laptop with a 4&nbsp;GB GPU: PHerc.&nbsp;0800 (9.2&nbsp;cm&sup2;), PHerc.&nbsp;1545 (471&nbsp;cm&sup2;) and PHerc.&nbsp;0846A (about 2,190&nbsp;cm&sup2;). Targets were chosen with a self-supervised 3D model (DINO) and bootstrap confidence intervals. Large surfaces were obtained with an open-source whole-scroll unwrapping pipeline (HerculeX). No letters were found. The contribution is in how this negative is established. (i) Every pipeline change is checked against a positive control, a scroll whose letters are known. (ii) Two numerical tests are applied to each candidate before any visual inspection: a phase-scrambled texture control, and a depth-reversal test with a second model architecture. On PHerc.&nbsp;0846A these tests reduce 215 high-scoring pieces to five, and none of them shows text. A recurring finding is that strong agreement between ink models (r&nbsp;=&nbsp;0.6&ndash;0.85) traced back to shared physical structures (cracks, seams), not to ink.
+<b>Abstract.</b> The Vesuvius Challenge &ldquo;First Letters&rdquo; prize asks for ten legible letters in a scroll where nothing has been read yet. Carbon ink is almost invisible in X-ray CT, so every reading relies on machine-learning ink detectors whose outputs are easy to over-interpret. I searched three eligible scrolls on a laptop with a 4&nbsp;GB GPU: PHerc.&nbsp;0800 (9.2&nbsp;cm&sup2;), PHerc.&nbsp;1545 (471&nbsp;cm&sup2;) and PHerc.&nbsp;0846A (about 2,190&nbsp;cm&sup2;). Targets were chosen with a self-supervised 3D model (DINO) and bootstrap confidence intervals. Large surfaces were obtained with an open-source whole-scroll unwrapping pipeline (HerculeX). No letters were found. The contribution is in how this negative is established. (i) Every pipeline change is checked against a positive control, a scroll whose letters are known. (ii) Two numerical tests are applied to each candidate before any visual inspection: a phase-scrambled texture control, and a depth-reversal test with a second model architecture. On PHerc.&nbsp;0846A they were applied to all 184 candidates that pass the first control: 47 pass both, and none shows text. Their pass rate varies from 0 to 34&nbsp;% between bands, which shows that the reversal test alone is not sufficient. A recurring finding is that strong agreement between ink models (r&nbsp;=&nbsp;0.6&ndash;0.85) traced back to shared physical structures (cracks, seams), not to ink.
 </div>
 
 <h2>1. Problem</h2>
@@ -87,7 +87,7 @@
 <p>On PHerc.&nbsp;0846A, Reader scores were higher than on the earlier targets, so a score threshold alone was not usable. I wrote the lessons of the earlier steps as two tests that run before anyone looks at an image.</p>
 <ol>
   <li><b>Scrambled-texture control.</b> Each piece is also scored on a phase-randomised copy of its CT stack, which has the same texture spectrum and no spatial structure. A piece is kept only if <i>max(score)&nbsp;&gt;&nbsp;0.05</i> and its score is at least three times the scrambled score. This removes responses that any papyrus-like texture would trigger.</li>
-  <li><b>Depth reversal with a second architecture.</b> The best eight survivors per band are re-read with Argus&nbsp;v3, in both depth orders, on a 17-layer window. A piece is kept only if all three hold:
+  <li><b>Depth reversal with a second architecture.</b> Survivors are re-read with Argus&nbsp;v3 (first the best eight per band, then all of them), in both depth orders, on a 17-layer window. A piece is kept only if all three hold:
     <ul>
       <li>the share of pixels above 0.5 in the correct order is at least twice that in the reversed order;</li>
       <li>that share is at least 0.01;</li>
@@ -105,7 +105,7 @@
   <tr><th>Scroll</th><th>DINO rank (4 variants)</th><th class="n">Surface</th><th>Models</th><th>Result</th></tr>
   <tr><td>PHerc.&nbsp;0800</td><td>6th&ndash;15th of 19</td><td class="n">9.2&nbsp;cm&sup2;</td><td>ink_9um, Reader&nbsp;v3, Argus&nbsp;v3, Studio</td><td>No letters; strongest responses follow a crack, a seam and segment edges</td></tr>
   <tr><td>PHerc.&nbsp;1545</td><td>top 2 in all four</td><td class="n">471&nbsp;cm&sup2; (761 pieces)</td><td>Reader&nbsp;v3 (all), Studio (2 pieces)</td><td>No letters; top pieces show diffuse 1&ndash;3&nbsp;mm blobs, no rows</td></tr>
-  <tr><td>PHerc.&nbsp;0846A</td><td>top 3 in two</td><td class="n">&asymp;2,190&nbsp;cm&sup2; (5,281 pieces)</td><td>Reader&nbsp;v3 (all), Argus&nbsp;v3 (24), Studio (3)</td><td>No letters; 5 of 215 candidates pass triage, all show blobs only</td></tr>
+  <tr><td>PHerc.&nbsp;0846A</td><td>top 3 in two</td><td class="n">&asymp;2,190&nbsp;cm&sup2; (5,281 pieces)</td><td>Reader&nbsp;v3 (all), Argus&nbsp;v3 (184), Studio (3)</td><td>No letters; 47 of 184 candidates pass triage, all show blobs only</td></tr>
 </table>
 
 <p><b>Target choice.</b> PHerc.&nbsp;1545 was the only eligible scroll in the top two of all four DINO variants. It clustered with PHerc.&nbsp;0814 and 0306B, two scrolls already read. PHerc.&nbsp;0800, the first intuitive choice, ranked in the bottom half in three variants out of four (6th to 15th of 19), so I switched targets. PHerc.&nbsp;0846A and 0125 were the next candidates.</p>
@@ -116,13 +116,13 @@
 
 <figure>
   <img src="../figures/summary_results.png" alt="Summary of results">
-  <figcaption><b>Figure 2.</b> (a) Surface examined per scroll. (b) Automatic triage on three bands of PHerc.&nbsp;0846A, from 5,281 read pieces to zero pieces with rows or letters. (c) Depth-reversal test on the 24 pieces sent to Argus&nbsp;v3. Most points lie near or above the diagonal: the response is as strong with the sheet read backwards, so it comes from CT structure, not from ink on one face. Eight pieces pass the ratio, but three of them have forward and reversed maps that look alike (r&nbsp;&ge;&nbsp;0.3). Five pass both, and by eye all five show large diffuse blobs with no rows and no interline gaps. No ink maps of eligible scrolls are shown, following the prize rules.</figcaption>
+  <figcaption><b>Figure 2.</b> (a) Surface examined per scroll. (b) Automatic triage on three bands of PHerc.&nbsp;0846A, from 5,281 read pieces to zero pieces with rows or letters. (c) Depth-reversal test on all 184 candidates. Many points lie near or above the diagonal: the response is as strong with the sheet read backwards, so it comes from CT structure, not from ink on one face. Forty-seven pass both criteria; by eye all show patches or diffuse blobs with no rows and no interline gaps. No ink maps of eligible scrolls are shown, following the prize rules.</figcaption>
 </figure>
 
 <p><b>Triage on PHerc.&nbsp;0846A.</b> Of 5,281 pieces in three bands, 215 scored above 0.05.</p>
 <ul>
   <li><b>Scrambled control:</b> it removed 31, including the piece that looked most convincing by eye (score ratio 1.9 over its scrambled copy). On that piece, Reader, Argus and Studio maps were also coherent in the reversed order (r&nbsp;=&nbsp;0.65&ndash;0.94), and the main blob sat on a bright mineral grain.</li>
-  <li><b>Depth-reversal test:</b> of the 24 pieces tested with Argus (the best 8 per band), the most common failure was a reversed signal as strong as or stronger than the forward one. Five pieces passed (one in the first band, four in the third), none with text structure.</li>
+  <li><b>Depth-reversal test:</b> a first pass on the best 8 pieces per band (24) kept 5. After the deadline, the test was run on all 184 candidates, in batches of 10 to fit the disk: 47 pass. The pass rate is 0/22, 8/48 and 39/114 in the three bands. Ink would not cluster by band like this; a band-wide geometric asymmetry of the extracted surface is more likely. None of the 47 shows text structure by eye.</li>
   <li><b>A bug caught by the pipeline itself:</b> on the third band, three of the eight Argus results came back as missing. My script cut piece IDs to four digits, and this band uses seven-digit IDs. The missing results made the bug visible; after the fix all eight were evaluated. The first two bands were not affected (all tested IDs are below 300).</li>
 </ul>
 <p>In total, the triage took about 45 minutes of GPU time, against a night of manual inspection for the PHerc.&nbsp;1545 band.</p>
@@ -132,6 +132,7 @@
   <li><b>What the negative means.</b> It covers the ink-model families tested, at 9&nbsp;&micro;m, on the sheet face HerculeX selects, in the bands unwrapped. It does not mean these scrolls are blank. Large parts of any scroll are margins or blank columns, and only a fraction of each scroll was unwrapped. The third band of PHerc.&nbsp;0846A was read after the prize deadline, once disk space was freed: the CT brick cache of one band at 9&nbsp;&micro;m takes 13&ndash;26&nbsp;GB.</li>
   <li><b>Sensitivity is not measured.</b> The control scroll is in the training data of some models. A cleaner test would plant known ink, or hold out a read scroll from training, to estimate the detection rate on unseen material.</li>
   <li><b>Off-scale features.</b> DINO was trained at 2.4&nbsp;&micro;m and applied at 9&nbsp;&micro;m. Its ranking measures texture similarity, not ink, and is used only as a prior.</li>
+  <li><b>Rows are hard to measure on small pieces.</b> I tried to replace the visual check with a row detector (a spectral peak at a line pitch of 3&ndash;6.5&nbsp;mm). On a whole control segment it separates text (score 30&ndash;34, pitch 4.5&nbsp;mm) from the reversed map (10&ndash;12). On control tiles the size of a HerculeX piece (15&nbsp;mm), it finds 27&nbsp;% of text tiles but also flags 13&nbsp;% of reversed tiles: three lines are too few. Joining pieces into larger surfaces would make it usable.</li>
   <li><b>Thresholds.</b> The triage thresholds (&times;3, &times;2, r&nbsp;&lt;&nbsp;0.3) were set by hand from one control and a few candidates. With more positives they should be calibrated, for example as a receiver-operating curve on held-out known text.</li>
   <li><b>Resolution.</b> Higher-resolution scans (2.4&nbsp;&micro;m) exist for PHerc.&nbsp;0846A. They may help, but at about 66&nbsp;GB per band they are out of reach of a laptop.</li>
 </ul>
@@ -141,7 +142,7 @@
 <p>Across about 2,670&nbsp;cm&sup2; of three eligible scrolls, no legible letters were found with current public ink models on a 4&nbsp;GB GPU. Each negative is backed by a positive control. The automatic triage reduces the visual workload by two orders of magnitude. The next steps, in order of expected value, are:</p>
 <ol>
   <li>run the same triage on more bands, and on PHerc.&nbsp;0125, the next DINO candidate;</li>
-  <li>add a held-out sensitivity test;</li>
+  <li>add a held-out sensitivity test, and calibrate the reversal test per band on low-score pieces;</li>
   <li>if a credible seed appears, build a clean &ge;&nbsp;4&nbsp;cm&sup2; surface around it and start iterative pseudo-labelling with leave-one-zone-out validation, as the winning teams did [1,4].</li>
 </ol>
 

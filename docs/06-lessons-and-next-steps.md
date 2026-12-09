@@ -6,7 +6,7 @@
 |---|---|---|---|
 | PHerc. 0800 | 9.2 cm² (6 public segments) | ink_9um ensemble, Reader v3, Argus v3, Studio | No letters; responses follow cracks and seams |
 | PHerc. 1545 | 471 cm² (one HerculeX band); top-10 pieces inspected | Reader v3 (all pieces), Studio (2 pieces) | No letters; negative confirmed by a format control |
-| PHerc. 0846A | Three HerculeX bands at 9.4 µm: 5,281 pieces, about 2,190 cm² | Reader v3 (all pieces), Argus v3 depth-reversal test (top 24), Studio (3 pieces) | No letters; 5 of 24 candidates survive the automatic tests, and all show blobs, not rows |
+| PHerc. 0846A | Three HerculeX bands at 9.4 µm: 5,281 pieces, about 2,190 cm² | Reader v3 (all pieces), Argus v3 depth-reversal test (all 184 candidates), Studio (3 pieces) | No letters; 47 of 184 candidates survive the automatic tests, and all show blobs, not rows |
 
 ## What happened on the first PHerc. 0846A run
 
@@ -31,7 +31,31 @@ Most rejected pieces failed in the same way: the signal was as strong or stronge
 
 The third band was read after the prize deadline. Its first run stopped when the laptop disk filled up (the CT brick cache of each band is 13–26 GB); clearing the caches of the two finished bands fixed it. The triage of this band also exposed a bug in my script: it truncated piece IDs to four digits, and this band has seven-digit IDs. Three of the eight Argus results came back "missing", which made the bug visible. After the fix all eight were evaluated. The first two bands were not affected: all their tested pieces have IDs below 300.
 
-**What this adds:** the triage turns a manual, subjective inspection into two numerical tests that can be checked against a known positive. It cuts 215 candidates down to 5 in about 45 minutes of GPU time, instead of a night of looking at images. CT images of this eligible scroll are kept private, so no figures are shown here.
+### Extended triage: every candidate, not only the top 8
+
+In the first pass, only the best 8 candidates per band went to the Argus depth-reversal test (24 of 184). After the deadline I ran the test on **all 184** candidates that pass the scrambled control. To fit in the remaining disk space, pieces were processed in batches of 10 and their intermediate stacks deleted after each batch (`scripts/triage/triage_all.sh`). The numbers are in `scripts/figures/argus_reversal_extended.csv`.
+
+| Band | Argus-tested | Pass reversal test |
+|---|---|---|
+| band-0030-0036 | 22 | 0 |
+| band-0024-0030 | 48 | 8 |
+| band-0018-0024 | 114 | 39 |
+| **Total** | **184** | **47** |
+
+All 47 survivors were inspected by eye (CT | forward | reversed panels). None shows letter-shaped strokes in rows. They show large patches, scattered blobs, and in a few cases horizontal streaks that follow the fibre direction or cracks visible in the CT.
+
+The pass rate depends strongly on the band: 0 % in one, 17 % in another, 34 % in the third. Real ink would not be expected to cluster by band like this. A more likely cause is a band-wide geometric asymmetry, for example a systematic offset of the HerculeX surface towards one side of the sheet in that band. **Lesson: the depth-reversal test is necessary but not sufficient.** Its false-alarm rate should be calibrated per band, for example on pieces with a low Reader score, before it is trusted.
+
+### A row detector, and why it does not work at piece scale
+
+The visual check looks for rows of letters with regular gaps between lines. I tried to turn this into a number (`scripts/triage/row_score.py`): project the ink map along every direction and look for a periodic peak at a line pitch of 3–6.5 mm, above the smooth background spectrum.
+
+- On a whole segment of the control scroll PHerc. 0139, it works. Real text scores 30–34 with a pitch of 4.5–4.7 mm, and the reversed map scores 10–12.
+- At the size of a HerculeX piece, it does not. I cut the control map into tiles of 15 mm (`row_control.py`). At a threshold of 10, it finds 27 % of the text tiles but also flags 13 % of the reversed tiles. At 19 mm the two distributions overlap completely.
+
+A 1.5–2 cm piece holds only about three lines of text, which is too few for a reliable periodicity. So the row detector was **not** used as a filter. It becomes useful only once pieces are joined into surfaces several centimetres wide, which HerculeX does not yet do on this scroll (0 joints).
+
+**What this adds:** the triage turns a manual, subjective inspection into two numerical tests that can be checked against a known positive. Its first pass cut 215 candidates down to 5 in about 45 minutes of GPU time; the extended pass over all 184 took about 2.5 hours, instead of a night of looking at images. CT images of this eligible scroll are kept private, so no figures are shown here.
 
 ## Why PHerc. 0846A
 
