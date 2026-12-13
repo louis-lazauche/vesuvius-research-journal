@@ -39,6 +39,10 @@ pieces = [(p, f, r, c, keep(f, r, c)) for p, f, r, c in pieces]
 # extended pieces: use the verdict computed on unrounded values (one piece sits at ratio 2.0)
 pieces += [(int(r["piece"]), float(r["argus_fwd_frac"]), float(r["argus_rev_frac"]), float(r["r_fwd_rev"]), r["verdict"] == "KEEP") for r in ext]
 
+# null sample: random low-score pieces (Reader <= 0.02), to measure the test's false-alarm rate
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "argus_reversal_null.csv")) as fh:
+    null = [(float(r["argus_fwd_frac"]), float(r["argus_rev_frac"]), r["verdict"] == "KEEP") for r in csv.DictReader(fh)]
+
 fig, axes = plt.subplots(1, 3, figsize=(15, 5.2), layout="constrained", gridspec_kw={"width_ratios": [1, 1.25, 1.05]})
 fig.patch.set_facecolor("white")
 
@@ -73,12 +77,15 @@ for pid, f, r, c, k in pieces:
         ax.scatter(f, r, s=22, marker="^", color=BLUE, edgecolor="white", lw=.8, zorder=3)
     else:
         ax.scatter(f, r, s=22, marker="o", color=GREY, edgecolor="white", lw=.8, zorder=3)
+for f, r, k in null:
+    ax.scatter(min(f, .69), min(r, .69), s=26, marker="x", color=INK, lw=.9, zorder=4)
 ax.set_xlim(0, .7); ax.set_ylim(0, .7)
 ax.set_xlabel("Share of 'ink' pixels, correct depth order"); ax.set_ylabel("… reversed depth order")
 ax.set_title(f"c  Depth-reversal test ({len(pieces)} pieces)", loc="left", color=INK, fontweight="bold")
 ax.legend(handles=[Line2D([], [], marker="o", ls="", color=GREY, label="fails: reversed ≥ half of forward"),
                    Line2D([], [], marker="^", ls="", color=BLUE, label="fails: forward ≥ 2× reversed, but maps alike (r ≥ 0.3)"),
-                   Line2D([], [], marker="*", ls="", color=ORANGE, ms=11, label=f"passes both ({sum(p[4] for p in pieces)}): blobs, no rows by eye")],
+                   Line2D([], [], marker="*", ls="", color=ORANGE, ms=11, label=f"passes both ({sum(p[4] for p in pieces)} of {len(pieces)}): blobs, no rows by eye"),
+                   Line2D([], [], marker="x", ls="", color=INK, label=f"blank pieces, null sample ({sum(k for *_, k in null)} of {len(null)} pass)")],
           loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=1, fontsize=8, frameon=False)
 
 fig.savefig(sys.argv[1], dpi=170, facecolor="white")

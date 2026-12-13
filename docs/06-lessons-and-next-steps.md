@@ -46,6 +46,21 @@ All 47 survivors were inspected by eye (CT | forward | reversed panels). None sh
 
 The pass rate depends strongly on the band: 0 % in one, 17 % in another, 34 % in the third. Real ink would not be expected to cluster by band like this. A more likely cause is a band-wide geometric asymmetry, for example a systematic offset of the HerculeX surface towards one side of the sheet in that band. **Lesson: the depth-reversal test is necessary but not sufficient.** Its false-alarm rate should be calibrated per band, for example on pieces with a low Reader score, before it is trusted.
 
+### Calibrating the reversal test: false-alarm rate on blank pieces
+
+To check the band effect, I ran the same Argus depth-reversal test on a **null sample**: 40 pieces per band drawn at random (fixed seed) among pieces where Reader v3 sees almost nothing (score ≤ 0.02). Pieces too small for the test (mask < 10⁵ px) were skipped, which left 63 pieces (`scripts/triage/null_band.sh`, numbers in `scripts/figures/argus_reversal_null.csv`).
+
+| Band | Candidates that pass | Low-score pieces that pass | Fisher p |
+|---|---|---|---|
+| band-0030-0036 | 0 / 22 (0 %) | 2 / 19 (11 %) | 0.21 |
+| band-0024-0030 | 8 / 48 (17 %) | 5 / 24 (21 %) | 0.75 |
+| band-0018-0024 | 39 / 114 (34 %) | 6 / 20 (30 %) | 0.80 |
+| **All** | **47 / 184 (26 %)** | **13 / 63 (21 %)** | **0.50** |
+
+Pieces with no ink signal pass the reversal test as often as the candidates, and the band-to-band increase is there too. So the 47 survivors are what chance alone predicts: the test, as configured, adds no evidence of ink on this scroll. On the PHerc. 0139 control it does separate text from noise, so the issue is its false-alarm rate here, not its sensitivity.
+
+**Lesson:** a null test is only informative once its own false-alarm rate is measured on material where the answer is known to be "no". This costs one hour of GPU and should come before reading any survivor.
+
 ### A row detector, and why it does not work at piece scale
 
 The visual check looks for rows of letters with regular gaps between lines. I tried to turn this into a number (`scripts/triage/row_score.py`): project the ink map along every direction and look for a periodic peak at a line pitch of 3–6.5 mm, above the smooth background spectrum.

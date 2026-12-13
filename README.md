@@ -9,8 +9,9 @@ A research journal of my work on the [Vesuvius Challenge](https://scrollprize.or
 - **Goal:** the Vesuvius Challenge "First Letters" prize: find at least 10 legible letters in an unread Herculaneum scroll, on a laptop with a 4 GB GPU.
 - **Approach:** literature review → ink-model baselines → self-supervised scroll ranking (DINO 3D ViT, bootstrap CIs) → whole-band virtual unwrapping (761 pieces, 471 cm²) → positive controls at every step.
 - **Key finding so far:** no letters yet on PHerc. 1545, but this is a *controlled* negative. The same pipeline recovers known Greek letters on PHerc. 0139, and returns noise when the depth order is reversed (figure below).
+- **Lesson on null tests:** a control is only useful once its own false-alarm rate is measured on material where the answer is known to be "no".
 - **Principle:** model outputs are hypotheses. Strong agreement between ink models (r = 0.6–0.85) traced back to shared structural artefacts (cracks, seams), not ink.
-- **Second scroll:** PHerc. 0846A (top 3 of two DINO variants). Three bands at 9 µm, 5,281 pieces (~2,190 cm²), screened by an automatic triage: scrambled-texture control, then a depth-reversal test with a second architecture. Every one of the 184 candidates that pass the first control was then put through the depth-reversal test: 47 pass, and all show blobs, not text. No letters.
+- **Second scroll:** PHerc. 0846A (top 3 of two DINO variants). Three bands at 9 µm, 5,281 pieces (~2,190 cm²), screened by an automatic triage: scrambled-texture control, then a depth-reversal test with a second architecture. Every one of the 184 candidates that pass the first control was then put through the depth-reversal test: 47 pass, and all show blobs, not text. A null sample of blank pieces passes the same test at the same rate (21 % vs 26 %, p = 0.5), so the survivors are what chance predicts. No letters.
 
 ## Results on one page
 
