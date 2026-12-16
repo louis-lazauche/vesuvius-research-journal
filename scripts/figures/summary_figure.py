@@ -68,7 +68,7 @@ ax.set_title("b  PHerc. 0846A: automatic triage", loc="left", color=INK, fontwei
 ax = axes[2]
 ax.plot([0, .7], [0, .7], color=GREY, lw=1, ls="--")
 ax.fill_between([0, .7], [0, 0], [0, .35], color=BLUE, alpha=.08, lw=0)
-ax.text(.69, .36, "shaded: forward ≥ 2 × reversed", ha="right", va="bottom", color=INK2, fontsize=8)
+ax.text(.69, .36, "shaded:\nforward ≥ 2 × reversed", ha="right", va="bottom", color=INK2, fontsize=8)
 ax.text(.02, .68, "signal survives reversal\n→ CT structure, not ink", ha="left", va="top", color=INK2, fontsize=8)
 for pid, f, r, c, k in pieces:
     if k:

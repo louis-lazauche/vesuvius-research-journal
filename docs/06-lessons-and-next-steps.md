@@ -48,18 +48,20 @@ The pass rate depends strongly on the band: 0 % in one, 17 % in another, 34 % in
 
 ### Calibrating the reversal test: false-alarm rate on blank pieces
 
-To check the band effect, I ran the same Argus depth-reversal test on a **null sample**: 40 pieces per band drawn at random (fixed seed) among pieces where Reader v3 sees almost nothing (score ≤ 0.02). Pieces too small for the test (mask < 10⁵ px) were skipped, which left 63 pieces (`scripts/triage/null_band.sh`, numbers in `scripts/figures/argus_reversal_null.csv`).
+To check the band effect, I ran the same Argus depth-reversal test on a **null sample**: 100 pieces per band drawn at random (fixed seed) among pieces where Reader v3 sees almost nothing (score ≤ 0.02). Pieces too small for the test (mask < 10⁵ px) were skipped, which left 186 pieces (`scripts/triage/null_band.sh`, numbers in `scripts/figures/argus_reversal_null.csv`).
 
 | Band | Candidates that pass | Low-score pieces that pass | Fisher p |
 |---|---|---|---|
-| band-0030-0036 | 0 / 22 (0 %) | 2 / 19 (11 %) | 0.21 |
-| band-0024-0030 | 8 / 48 (17 %) | 5 / 24 (21 %) | 0.75 |
-| band-0018-0024 | 39 / 114 (34 %) | 6 / 20 (30 %) | 0.80 |
-| **All** | **47 / 184 (26 %)** | **13 / 63 (21 %)** | **0.50** |
+| band-0030-0036 | 0 / 22 (0 %) | 7 / 52 (13 %) | 0.10 |
+| band-0024-0030 | 8 / 48 (17 %) | 15 / 70 (21 %) | 0.64 |
+| band-0018-0024 | 39 / 114 (34 %) | 14 / 64 (22 %) | 0.09 |
+| **All** | **47 / 184 (26 %)** | **36 / 186 (19 %)** | **0.17** |
 
-Pieces with no ink signal pass the reversal test as often as the candidates, and the band-to-band increase is there too. So the 47 survivors are what chance alone predicts: the test, as configured, adds no evidence of ink on this scroll.
+The sample was built in two steps. The first 40 draws per band gave 13 / 63 (21 %, p = 0.50). I then added 60 draws per band, a number fixed before looking at the new results, which gave 23 / 123 (19 %).
 
-The null pieces are smaller than the candidates (median usable area 0.30 vs 1.75 million px), which could bias the comparison. It does not seem to: in a logistic regression with band and log-area, being a candidate does not raise the odds of passing (odds ratio 0.72, 95 % interval 0.26–1.96), and area has no clear effect (p = 0.60).
+About one blank piece in five passes the test. The candidates pass slightly more often, but the difference is not significant overall or in any band. In band-0018-0024 the gap is in favour of the candidates (34 % vs 22 %); in the two other bands it goes the other way. So most of the 47 survivors are what chance predicts, and the test, as configured, gives no significant evidence of ink on this scroll.
+
+The null pieces are smaller than the candidates (median usable area 0.32 vs 1.75 million px), which could bias the comparison. It does not seem to: in a logistic regression with band and log-area, being a candidate does not significantly raise the odds of passing (odds ratio 1.15, 95 % interval 0.56–2.38), and area has no clear effect (p = 0.91).
 
 ### The other half: does the test detect real text?
 
@@ -72,12 +74,12 @@ The null pieces are smaller than the candidates (median usable area 0.30 vs 1.75
 | 1700 px (16 mm, typical candidate) | 17 / 22 (77 %) | 18 / 22 (82 %) | 18 / 22 (82 %) | 0 / 22 |
 | 2100 px (20 mm) | 10 / 12 (83 %) | 11 / 12 (92 %) | 12 / 12 (100 %) | 0 / 12 |
 
-The claim holds, and now it is measured. At piece size the test keeps about 80 % of text tiles, against 26 % of the PHerc. 0846A candidates and 21 % of the blank pieces.
+The claim holds, and now it is measured. At piece size the test keeps about 80 % of text tiles, against 26 % of the PHerc. 0846A candidates and 19 % of the blank pieces.
 
 How far this goes:
 
 - The 80 % is optimistic. PHerc. 0139 is in the training data of some of these models, its surface is cleaner than an automatic HerculeX surface, and overlapping tiles are not independent.
-- "Consistent with chance" is not "no ink". Assuming 82 % detection, and weighting the blank pieces by band, the estimated share of candidates with detectable ink is 0 %, but the 95 % interval goes up to 24 %. With only 63 blank pieces, the statistics alone cannot exclude a few real ones. The visual check found no rows or letters in the 47 survivors; the 137 rejected candidates were not all inspected.
+- "Consistent with chance" is not "no ink". Assuming 82 % detection, and weighting the blank pieces by band, the estimated share of candidates with detectable ink is 8 %, with a 95 % interval from below 0 % to 21 %. If the real detection rate on this scroll were only 60 %, the upper end would be 32 %. Tripling the null sample moved the upper end only from 24 % to 21 %, because the number of candidates is now a limit too. The statistics alone cannot exclude a few real ones. The visual check found no rows or letters in the 47 survivors; the 137 rejected candidates were not all inspected.
 
 **Lesson:** check that a control was run with the same model as the test before quoting it. And a null test is only informative once its own false-alarm rate is measured on material where the answer is known to be "no". This costs one hour of GPU and should come before reading any survivor.
 

@@ -2,11 +2,11 @@
 # False-alarm rate of the depth-reversal test: run it on N random LOW-score pieces of a band
 # (Reader best <= 0.02, i.e. pieces where the ink model sees almost nothing).
 # Batches of 10; stacks deleted after each batch, so the disk footprint stays below ~2 GB.
-# usage: null_band.sh UNIT [N=30]
+# usage: null_band.sh UNIT [N=30] [START=0]   pieces START..N-1 of the fixed random order
 export PATH="$HOME/.local/bin:$PATH"; export TMPDIR=$HOME/tmp-build; mkdir -p $TMPDIR
-U=$1; N=${2:-30}; P=~/vesuvius-project; O=$P/hx0846a_null/$U; SP=$(cd "$(dirname "$0")" && pwd)
+U=$1; N=${2:-30}; START=${3:-0}; P=~/vesuvius-project; O=$P/hx0846a_null/$U; SP=$(cd "$(dirname "$0")" && pwd)
 mkdir -p $O/batches
-for ((OFF=0; OFF<N; OFF+=10)); do
+for ((OFF=START; OFF<N; OFF+=10)); do
   cd $P/external/HerculeX
   ./runtime/python/bin/python -I $SP/triage_prep.py PHerc0846A 20250728152254 $U $O 10 $OFF null > $O/batches/prep_$OFF.txt || exit 1
   cd $P/villa/vesuvius
