@@ -17,7 +17,7 @@ HerculeX picks a CT volume automatically. For PHerc. 0846A it chose a **2.4 µm*
 Three adjacent bands were unwrapped and read: 1,410 pieces (665 cm²), 1,740 pieces (536 cm²) and 2,131 pieces (986 cm²). Reader v3 scores were higher than on PHerc. 1545 (best piece 0.48; 57, 24 and 134 pieces above 0.05), so a high score alone could not be trusted. I turned the lessons of the earlier steps into an **automatic triage** that runs before any visual inspection.
 
 1. **Scrambled-texture control.** Each piece is also read on a phase-randomised copy of its CT stack (same texture spectrum, no spatial structure). A piece is kept only if its score is at least 3 times the scrambled score. This removed 31 of 215 candidates, including the piece that looked best by eye (piece 146: ratio 1.9).
-2. **Depth-reversal test with a second architecture.** The top 8 survivors of each band are re-read with Argus v3, once in the correct depth order and once reversed. A piece is kept only if the forward signal is at least 2 times the reversed one *and* the two maps are not alike (blurred correlation < 0.3). On the PHerc. 0139 control, real ink passes this test easily.
+2. **Depth-reversal test with a second architecture.** The top 8 survivors of each band are re-read with Argus v3, once in the correct depth order and once reversed. A piece is kept only if the forward signal is at least 2 times the reversed one *and* the two maps are not alike (blurred correlation < 0.3). On the PHerc. 0139 control, most text tiles of piece size pass this test (about 80 %, measured later, see below).
 3. **Visual check** of the survivors: rows with dark interline gaps, letter-sized strokes.
 
 | Band | Pieces read | Above 0.05 | Pass scrambled control | Argus-tested | Pass reversal test |
@@ -57,9 +57,29 @@ To check the band effect, I ran the same Argus depth-reversal test on a **null s
 | band-0018-0024 | 39 / 114 (34 %) | 6 / 20 (30 %) | 0.80 |
 | **All** | **47 / 184 (26 %)** | **13 / 63 (21 %)** | **0.50** |
 
-Pieces with no ink signal pass the reversal test as often as the candidates, and the band-to-band increase is there too. So the 47 survivors are what chance alone predicts: the test, as configured, adds no evidence of ink on this scroll. On the PHerc. 0139 control it does separate text from noise, so the issue is its false-alarm rate here, not its sensitivity.
+Pieces with no ink signal pass the reversal test as often as the candidates, and the band-to-band increase is there too. So the 47 survivors are what chance alone predicts: the test, as configured, adds no evidence of ink on this scroll.
 
-**Lesson:** a null test is only informative once its own false-alarm rate is measured on material where the answer is known to be "no". This costs one hour of GPU and should come before reading any survivor.
+The null pieces are smaller than the candidates (median usable area 0.30 vs 1.75 million px), which could bias the comparison. It does not seem to: in a logistic regression with band and log-area, being a candidate does not raise the odds of passing (odds ratio 0.72, 95 % interval 0.26–1.96), and area has no clear effect (p = 0.60).
+
+### The other half: does the test detect real text?
+
+**Correction.** Earlier versions of this page said that real ink passes the Argus reversal test on the PHerc. 0139 control. I had checked the reversal there with Reader v3 and the ink_9um model, but had never run Argus v3 on it. I have now done so: segment w035, the same criteria, cut into half-overlapping tiles of the size of a HerculeX piece (`scripts/triage/reversal_control.py`).
+
+| Tile size | Window starts at layer 3 | Layer 5 (nearly centred) | Layer 7 | Layer 5, fwd/rev swapped |
+|---|---|---|---|---|
+| 600 px (6 mm) | 107 / 188 (57 %) | 128 / 188 (68 %) | 128 / 188 (68 %) | 10 / 188 (5 %) |
+| 1000 px (9 mm) | 54 / 76 (71 %) | 63 / 76 (83 %) | 66 / 76 (87 %) | 2 / 76 (3 %) |
+| 1700 px (16 mm, typical candidate) | 17 / 22 (77 %) | 18 / 22 (82 %) | 18 / 22 (82 %) | 0 / 22 |
+| 2100 px (20 mm) | 10 / 12 (83 %) | 11 / 12 (92 %) | 12 / 12 (100 %) | 0 / 12 |
+
+The claim holds, and now it is measured. At piece size the test keeps about 80 % of text tiles, against 26 % of the PHerc. 0846A candidates and 21 % of the blank pieces.
+
+How far this goes:
+
+- The 80 % is optimistic. PHerc. 0139 is in the training data of some of these models, its surface is cleaner than an automatic HerculeX surface, and overlapping tiles are not independent.
+- "Consistent with chance" is not "no ink". Assuming 82 % detection, and weighting the blank pieces by band, the estimated share of candidates with detectable ink is 0 %, but the 95 % interval goes up to 24 %. With only 63 blank pieces, the statistics alone cannot exclude a few real ones. The visual check found no rows or letters in the 47 survivors; the 137 rejected candidates were not all inspected.
+
+**Lesson:** check that a control was run with the same model as the test before quoting it. And a null test is only informative once its own false-alarm rate is measured on material where the answer is known to be "no". This costs one hour of GPU and should come before reading any survivor.
 
 ### A row detector, and why it does not work at piece scale
 

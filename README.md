@@ -11,7 +11,7 @@ A research journal of my work on the [Vesuvius Challenge](https://scrollprize.or
 - **Key finding so far:** no letters yet on PHerc. 1545, but this is a *controlled* negative. The same pipeline recovers known Greek letters on PHerc. 0139, and returns noise when the depth order is reversed (figure below).
 - **Lesson on null tests:** a control is only useful once its own false-alarm rate is measured on material where the answer is known to be "no".
 - **Principle:** model outputs are hypotheses. Strong agreement between ink models (r = 0.6–0.85) traced back to shared structural artefacts (cracks, seams), not ink.
-- **Second scroll:** PHerc. 0846A (top 3 of two DINO variants). Three bands at 9 µm, 5,281 pieces (~2,190 cm²), screened by an automatic triage: scrambled-texture control, then a depth-reversal test with a second architecture. Every one of the 184 candidates that pass the first control was then put through the depth-reversal test: 47 pass, and all show blobs, not text. A null sample of blank pieces passes the same test at the same rate (21 % vs 26 %, p = 0.5), so the survivors are what chance predicts. No letters.
+- **Second scroll:** PHerc. 0846A (top 3 of two DINO variants). Three bands at 9 µm, 5,281 pieces (~2,190 cm²), screened by an automatic triage: scrambled-texture control, then a depth-reversal test with a second architecture. Every one of the 184 candidates that pass the first control was then put through the depth-reversal test: 47 pass, and all show blobs, not text. A null sample of blank pieces passes the same test at the same rate (21 % vs 26 %, p = 0.5), so the survivors are what chance predicts. On a scroll with known text, the same test keeps about 80 % of piece-sized tiles, so it is able to detect ink. No letters.
 
 ## Results on one page
 
@@ -74,7 +74,7 @@ figures/         controls, DINO similarity matrices, flattened surfaces (CT only
 scripts/dino/    sample CT cubes over HTTPS, embed them with DINO, rank scrolls with bootstrap
 scripts/readers/ fp32 wrappers for ink models, the HerculeX-format control, figure panels
 scripts/herculex/ band run settings for a 4 GB GPU, crop export from the HerculeX tile store
-scripts/triage/  automatic triage: scrambled control, Argus depth-reversal test, band offset wrapper
+scripts/triage/  automatic triage: scrambled control, Argus depth-reversal test and its controls, band offset wrapper
 scripts/figures/ summary figure (numbers only)
 report/          technical report (PDF and its HTML source)
 ```

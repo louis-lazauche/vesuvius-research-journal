@@ -1,4 +1,4 @@
-"""Step 3 of triage: Argus forward vs reverse per piece. Real ink (control w035) dies on reversal; structure does not."""
+"""Step 3 of triage: Argus forward vs reverse per piece. On the control (w035) ~80% of piece-sized text tiles pass, see reversal_control.py."""
 import json, sys
 from pathlib import Path
 import numpy as np, tifffile
