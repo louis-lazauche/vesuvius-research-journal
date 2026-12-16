@@ -17,7 +17,7 @@ HerculeX picks a CT volume automatically. For PHerc. 0846A it chose a **2.4 µm*
 Three adjacent bands were unwrapped and read: 1,410 pieces (665 cm²), 1,740 pieces (536 cm²) and 2,131 pieces (986 cm²). Reader v3 scores were higher than on PHerc. 1545 (best piece 0.48; 57, 24 and 134 pieces above 0.05), so a high score alone could not be trusted. I turned the lessons of the earlier steps into an **automatic triage** that runs before any visual inspection.
 
 1. **Scrambled-texture control.** Each piece is also read on a phase-randomised copy of its CT stack (same texture spectrum, no spatial structure). A piece is kept only if its score is at least 3 times the scrambled score. This removed 31 of 215 candidates, including the piece that looked best by eye (piece 146: ratio 1.9).
-2. **Depth-reversal test with a second architecture.** The top 8 survivors of each band are re-read with Argus v3, once in the correct depth order and once reversed. A piece is kept only if the forward signal is at least 2 times the reversed one *and* the two maps are not alike (blurred correlation < 0.3). On the PHerc. 0139 control, most text tiles of piece size pass this test (about 80 %, measured later, see below).
+2. **Depth-reversal test with a second model** (not an independent one, see the correction below). The top 8 survivors of each band are re-read with Argus v3, once in the correct depth order and once reversed. A piece is kept only if the forward signal is at least 2 times the reversed one *and* the two maps are not alike (blurred correlation < 0.3). On the PHerc. 0139 control, most text tiles of piece size pass this test (about 80 %, measured later, see below).
 3. **Visual check** of the survivors: rows with dark interline gaps, letter-sized strokes.
 
 | Band | Pieces read | Above 0.05 | Pass scrambled control | Argus-tested | Pass reversal test |
@@ -79,9 +79,33 @@ The claim holds, and now it is measured. At piece size the test keeps about 80 %
 How far this goes:
 
 - The 80 % is optimistic. PHerc. 0139 is in the training data of some of these models, its surface is cleaner than an automatic HerculeX surface, and overlapping tiles are not independent.
-- "Consistent with chance" is not "no ink". Assuming 82 % detection, and weighting the blank pieces by band, the estimated share of candidates with detectable ink is 8 %, with a 95 % interval from below 0 % to 21 %. If the real detection rate on this scroll were only 60 %, the upper end would be 32 %. Tripling the null sample moved the upper end only from 24 % to 21 %, because the number of candidates is now a limit too. The statistics alone cannot exclude a few real ones. The visual check found no rows or letters in the 47 survivors; the 137 rejected candidates were not all inspected.
+- "Consistent with chance" is not "no ink". Assuming 82 % detection, and weighting the blank pieces by band, the estimated share of candidates with detectable ink is 8 %, with a 95 % interval from below 0 % to 21 %. If the real detection rate on this scroll were only 60 %, the upper end would be 32 %. Tripling the null sample moved the upper end only from 24 % to 21 %, because the number of candidates is now a limit too. The statistics alone cannot exclude a few real ones. The visual check found no rows or letters in the 47 survivors; the 137 rejected candidates were inspected afterwards (next section).
 
 **Lesson:** check that a control was run with the same model as the test before quoting it. And a null test is only informative once its own false-alarm rate is measured on material where the answer is known to be "no". This costs one hour of GPU and should come before reading any survivor.
+
+### Blind visual check of the 137 rejected candidates
+
+The reversal test misses about one text tile in five, so a good piece could have been rejected. All 137 rejected candidates were inspected on their Argus forward map (`scripts/triage/blind_sheets.py`). Ten text tiles of the PHerc. 0139 control, cut with the outlines of real candidates, were mixed in at random positions. The calls were written down before opening the key. The reader was the AI assistant I work with, not a papyrologist.
+
+| | Called "text" | Called "unclear" | Called "no text" |
+|---|---|---|---|
+| Hidden control tiles (10) | 8 | 1 | 1 |
+| Rejected candidates (137) | 0 | 5 | 132 |
+
+No candidate shows rows or readable letters. Of the five unclear pieces, one response sits on a bright mineral deposit, and two follow fibres and cracks. The other two have a few isolated stroke-like shapes without rows. Both were re-read with more models: Studio responds about as much in both depth orders on one piece (0.22 vs 0.24 of pixels above 0.5) and unevenly on the other (0.11 vs 0.20); it marks part of the same strokes; ink_9um shows only weak, scattered peaks. They stay unresolved and are not evidence of ink. The 2.4 µm scan of this scroll could settle them.
+
+Limits: one reader, one model map, and a control whose text is cleaner than what an unread scroll may give. Two of ten known text tiles were not recognised, so damaged or very short text could be missed.
+
+### Correction: Reader and Argus are not independent
+
+I described Argus v3 as a check of Reader v3 by a second architecture. Their maps are in fact nearly the same. On the control, the blurred maps correlate at r = 0.94 in the correct order and still at 0.83 in the reversed order, where there is no text to agree on. On the two pieces above, the values are 0.91–0.94 and 0.89. The official ink_9um model is more distinct: 0.59 and 0.26 against Argus on the control.
+
+Two consequences:
+
+- Agreement between Reader and Argus adds almost no evidence.
+- Candidates were selected for a high Reader score, so they start with a stronger Argus response than blank pieces. This alone could explain why they pass slightly more often (26 % vs 19 %).
+
+**Lesson:** measure how much two models agree on reversed input before counting them as two opinions.
 
 ### A row detector, and why it does not work at piece scale
 
