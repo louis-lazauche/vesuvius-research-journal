@@ -92,9 +92,21 @@ The reversal test misses about one text tile in five, so a good piece could have
 | Hidden control tiles (10) | 8 | 1 | 1 |
 | Rejected candidates (137) | 0 | 5 | 132 |
 
-No candidate shows rows or readable letters. Of the five unclear pieces, one response sits on a bright mineral deposit, and two follow fibres and cracks. The other two have a few isolated stroke-like shapes without rows. Both were re-read with more models: Studio responds about as much in both depth orders on one piece (0.22 vs 0.24 of pixels above 0.5) and unevenly on the other (0.11 vs 0.20); it marks part of the same strokes; ink_9um shows only weak, scattered peaks. They stay unresolved and are not evidence of ink. The 2.4 µm scan of this scroll could settle them.
+No candidate shows rows or readable letters. Of the five unclear pieces, one response sits on a bright mineral deposit, and two follow fibres and cracks. The other two have a few isolated stroke-like shapes without rows. Both were re-read with more models: Studio responds about as much in both depth orders on one piece (0.22 vs 0.24 of pixels above 0.5) and unevenly on the other (0.11 vs 0.20); it marks part of the same strokes; ink_9um shows only weak, scattered peaks. They stay unresolved and are not evidence of ink. The 2.4 µm scan of this scroll cannot settle them (next section).
 
 Limits: one reader, one model map, and a control whose text is cleaner than what an unread scroll may give. Two of ten known text tiles were not recognised, so damaged or very short text could be missed.
+
+### Which candidates does the 2.4 µm scan cover?
+
+An earlier version of this page said the 2.4 µm scan (77 keV) could settle the two unresolved pieces. I checked before downloading anything large: it cannot. The scan is only 36 mm high, against 131 mm for the 9.4 µm volume, and no transform between the two is published. I matched the cross-section area of the scroll along its height, on strongly reduced copies of both volumes. The profiles agree in one orientation only (r = 0.998, against 0.77 with the scan flipped). The 2.4 µm scan covers heights 17.6 to 54 mm of the 9.4 µm volume.
+
+| Band | Height | Survivors at least half covered | Rejected candidates at least half covered |
+|---|---|---|---|
+| band-0018-0024 | 43–57 mm | 35 of 39 | 70 of 75 |
+| band-0024-0030 | 58–72 mm | 0 of 8 | 0 of 40 |
+| band-0030-0036 | 72–86 mm | 0 | 0 of 22 |
+
+The two unresolved pieces are in the last two bands, outside the scan. But most survivors of the test are inside it. This gives a check that does not depend on the models agreeing: the two scans were taken separately, at different energies. Real ink should appear at the same place in both; noise should not. This has not been done yet. It needs a finer lateral alignment of the two volumes first.
 
 ### Correction: Reader and Argus are not independent
 
