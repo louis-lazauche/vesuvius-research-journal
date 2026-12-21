@@ -106,7 +106,29 @@ An earlier version of this page said the 2.4 µm scan (77 keV) could settle the 
 | band-0024-0030 | 58–72 mm | 0 of 8 | 0 of 40 |
 | band-0030-0036 | 72–86 mm | 0 | 0 of 22 |
 
-The two unresolved pieces are in the last two bands, outside the scan. But most survivors of the test are inside it. This gives a check that does not depend on the models agreeing: the two scans were taken separately, at different energies. Real ink should appear at the same place in both; noise should not. This has not been done yet. It needs a finer lateral alignment of the two volumes first.
+The two unresolved pieces are in the last two bands, outside the scan. But most survivors of the test are inside it. This gives a check that does not depend on the models agreeing: the two scans were taken separately, at different energies. Real ink should appear at the same place in both; scan noise should not. The next section does it for two pieces.
+
+### Do the responses repeat in the second scan?
+
+**Selection, fixed in advance:** survivors of band-0018-0024 more than 95 % inside the 2.4 µm scan (10 pieces), taken in order of Reader score. I planned five and stopped at two, because of a 3 GB download limit; 1.2 GB of it was lost to a bug of mine (below).
+
+**Alignment.** A rigid transform was fitted on the reduced volumes, then refined per piece on CT texture only, without any ink model. The two CT renderings of the same surface correlate at 0.90 and 0.86, and the match drops to about 0.2 when the surface is moved by three layers. The 2.4 µm scan was read at 9.6 µm (its level 2), so this tests a second scan, not a finer resolution.
+
+| Blurred-map correlation between the two scans | Piece A | Piece B |
+|---|---|---|
+| Argus v3, correct depth order | 0.91 | 0.91 |
+| Argus v3, reversed | 0.70 | 0.66 |
+| ink_9um, correct depth order | 0.72 | 0.67 |
+| ink_9um, reversed | 0.65 | 0.46 |
+| Highest of the four rows after shifting one map by 3–5 mm | 0.26 | 0.36 |
+
+- The responses are **not scan noise**. They come from something physical in the sheet, seen at both 113 and 77 keV.
+- This is **not evidence of ink** either. The reversed maps repeat too, and there the models have no ink to read as they learned it. Fibres, cracks and density changes repeat just as ink would.
+- On both pieces Argus marks 45–53 % of the area in large patches. Real text covers about 9 %, in rows. No rows are visible in either scan.
+
+So repeating across scans is necessary for ink but not sufficient, like the depth reversal. It also makes an earlier phrase more precise: the survivors are "what chance predicts" compared with blank pieces, but the individual responses are not random.
+
+**The bug:** my first rendering ignored the margin that HerculeX adds around each piece, which shifted the image. The texture check showed it at once (correlation 0.12 instead of 0.9). Lesson: test the geometry on one small patch before downloading the full data.
 
 ### Correction: Reader and Argus are not independent
 

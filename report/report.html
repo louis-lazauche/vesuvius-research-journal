@@ -128,7 +128,6 @@
   <li><b>Blind check of the 137 rejected candidates:</b> 10 control text tiles were hidden among them, and calls were recorded before opening the key. 8 of 10 tiles were recognised; no candidate was called text. Five were unclear: three follow mineral, fibres or cracks, and two show isolated strokes without rows, which remain unresolved.</li>
   <li><b>A bug caught by the pipeline itself:</b> my script cut seven-digit piece IDs to four digits, so three Argus results of the third band came back as missing. All were evaluated after the fix.</li>
 </ul>
-<p>In total, the triage took about 45 minutes of GPU time, against a night of manual inspection for the PHerc.&nbsp;1545 band.</p>
 
 <h2>5. Discussion and limitations</h2>
 <ul>
@@ -137,7 +136,7 @@
   <li><b>Off-scale features.</b> DINO was trained at 2.4&nbsp;&micro;m and applied at 9&nbsp;&micro;m. Its ranking measures texture similarity, not ink, and is used only as a prior.</li>
   <li><b>Rows are hard to measure on small pieces.</b> I tried to replace the visual check with a row detector (a spectral peak at a line pitch of 3&ndash;6.5&nbsp;mm). On a whole control segment it separates text (score 30&ndash;34, pitch 4.5&nbsp;mm) from the reversed map (10&ndash;12). On control tiles the size of a HerculeX piece (15&nbsp;mm), it finds 27&nbsp;% of text tiles but also flags 13&nbsp;% of reversed tiles: three lines are too few. Joining pieces into larger surfaces would make it usable.</li>
   <li><b>Thresholds.</b> The triage thresholds (&times;3, &times;2, r&nbsp;&lt;&nbsp;0.3) were set by hand from one control and a few candidates. With more positives they should be calibrated, for example as a receiver-operating curve on held-out known text.</li>
-  <li><b>Resolution.</b> The 2.4&nbsp;&micro;m scan of PHerc.&nbsp;0846A covers only 36 of 131&nbsp;mm of height. It contains most survivors of the third band (35 of 39, at least by half): comparing the two scans is a possible next check.</li>
+  <li><b>Resolution.</b> The 2.4&nbsp;&micro;m scan of PHerc.&nbsp;0846A covers only 36 of 131&nbsp;mm of height. On two survivors rendered from both scans (CT textures aligned at r&nbsp;=&nbsp;0.86&ndash;0.90), Argus maps repeat at r&nbsp;=&nbsp;0.91, but also at 0.66&ndash;0.70 with depth reversed. The responses are physical, not scan noise, but this does not show ink.</li>
 </ul>
 <p>The general lesson goes beyond papyrology. When a detector is applied out of distribution, its confident outputs and the agreement between detectors are dominated by shared artefacts. Cheap, physically motivated null tests separate the two better than a score threshold. A null test means a version of the input where the signal of interest cannot exist but the artefacts remain: scrambled texture, reversed depth. This distinction between weak real signal and structured artefact is the question I would like to pursue in graduate research.</p>
 
