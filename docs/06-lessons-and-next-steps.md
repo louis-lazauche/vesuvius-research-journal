@@ -33,7 +33,7 @@ The third band was read after the prize deadline. Its first run stopped when the
 
 ### Extended triage: every candidate, not only the top 8
 
-In the first pass, only the best 8 candidates per band went to the Argus depth-reversal test (24 of 184). After the deadline I ran the test on **all 184** candidates that pass the scrambled control. To fit in the remaining disk space, pieces were processed in batches of 10 and their intermediate stacks deleted after each batch (`scripts/triage/triage_all.sh`). The numbers are in `scripts/figures/argus_reversal_extended.csv`.
+In the first pass, only the best 8 candidates per band went to the Argus depth-reversal test (24 of 184). After the deadline I ran the test on **all 184** candidates that pass the scrambled control. To fit in the remaining disk space, pieces were processed in batches of 10 and their intermediate stacks deleted after each batch (`scripts/triage/triage_all.sh`). The numbers for the 160 added pieces (42 pass) are in `scripts/figures/argus_reversal_extended.csv`; those of the first 24 (5 pass) are listed in `scripts/figures/summary_figure.py`.
 
 | Band | Argus-tested | Pass reversal test |
 |---|---|---|
